@@ -1,0 +1,4 @@
+.venv/
+.idea/
+/data/main_file_with_answers.xlsx
+/data/main_file.xlsx

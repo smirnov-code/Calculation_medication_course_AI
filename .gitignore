@@ -1,0 +1,29 @@
+# Один репозиторий на весь проект (ROOT-001): корень, agent/, mcps/ — обычные папки.
+# Правила ниже общие для всех блоков, поэтому модульные .gitignore не нужны.
+
+# Сборочные папки: всё сборочное живёт в build/ (см. build/README.md)
+build/.venv/
+build/work/
+build/dist/
+build/release/
+
+# Окружения и служебные папки (в корне и в модулях)
+.venv/
+.idea/
+__pycache__/
+
+# Секреты: ключ API лежит в .env и config/settings.json, в релиз идёт только .env.example
+.env
+config/settings.json
+
+# Журналы и результаты прогонов (корень, агент, MCP-серверы)
+logs/
+results/
+
+# Рабочие данные модулей: тестовые и основные Excel-файлы
+agent/data/*.xlsx
+agent/pip_install_*.txt
+mcps/*/data/*.xlsx
+
+# Память проекта (тикеты, дневник) ведётся локально и в публичный репозиторий не идёт — ROOT-002
+DATA_MEMORY/

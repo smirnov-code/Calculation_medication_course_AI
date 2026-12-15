@@ -1,0 +1,7 @@
+.venv/
+.idea/
+/logs/
+.env
+/data/main_file_with_answers.xlsx
+/data/main_file.xlsx
+/results/

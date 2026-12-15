@@ -1,0 +1,26 @@
+# Сборочное окружение для GUI.exe / agent_runner.exe / mcp_grls_server.exe.
+# Это НЕ окружение запуска: рабочее приложение собирается в один каталог
+# из трёх exe, поэтому здесь лежит объединение зависимостей всех блоков.
+#
+# Создаётся скриптом build/build_all.ps1 в папке .venv-build.
+# Версии библиотек повторяют agent/requirements.txt, чтобы расчёт
+# в exe давал тот же результат, что и запуск из исходников.
+
+pyinstaller>=6.10
+
+# --- Корень (окно) ---
+tkinterdnd2>=0.4.2
+
+# --- Агент (agent/requirements.txt) ---
+pandas==3.1.2
+openpyxl==3.1.5
+fastmcp==4.2.7
+pymupdf==2.2.0
+httpx==0.29.0
+python-dotenv==1.2.4
+
+# --- Сервер ГРЛС (mcps/mcp_grls/requirements.txt) ---
+# fastmcp/pandas/openpyxl/httpx/python-dotenv уже перечислены выше;
+# BeautifulSoup сервер использует для разбора HTML ГРЛС, но в
+# requirements.txt модуля он не записан — добавляем для сборки.
+beautifulsoup4>=4.12

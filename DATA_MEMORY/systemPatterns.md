@@ -27,10 +27,17 @@ GUI.exe (gui/)                      окно: выбор файла, настр�
 3. Все внешние вызовы (ГРЛС, LLM) живут на стороне сервера, кроме расчёта курса: PDF-текст разбирает и курс считает агент (`agent/llm_course.py`).
 
 ## Почему три exe, а не один
-В `agent/` и `mcps/mcp_grls/` есть одноимённые модули верхнего уровня (`app_log.py`, `settings.py`,
-`paths.py`) с плоскими импортами (`from app_log import setup`). PyInstaller не может положить их
-в один бандл без переименования кода, поэтому `GUI.exe` + `agent_runner\agent_runner.exe` +
-`mcp_grls_server\mcp_grls_server.exe`.
+1. **Конфликт имён в бандле**: в `agent\` и `mcps\mcp_grls\` есть одноимённые модули верхнего уровня —
+   `app_log.py` (оба с плоским импортом `from app_log import setup`) и `main.py` (в бандлы не входит,
+   его нет в `AGENT_MODULES`/`GRLS_MODULES`). Конфликтует в сборке один `app_log`: PyInstaller держит
+   модуль под его именем, два разных в один exe не положить.
+2. **Сервер ГРЛС — отдельный процесс** по MCP stdio: агент запускает `mcp_grls_server.exe`
+   (`mcp_client._resolve_server_launch` → `GRLS_EXE`), поэтому у него свой исполняемый файл.
+3. **Окно намеренно лёгкое и без консоли**: `gui.spec` исключает pandas/fastmcp/pymupdf
+   (GUI ~15 МБ), а агенту и серверу консоль (stdin/stdout) нужна.
+Итого: `Расчёт курса лекарств.exe` + `agent_runner\agent_runner.exe` + `mcp_grls_server\mcp_grls_server.exe`.
+Объединить до двух exe можно, переименовав `agent\app_log.py` и запуская сервер тем же exe с ключом
+`--mcp-server`; до одного — ещё и слить окно с агентом (упирается в `console=False` против stdio).
 
 ## Пути данных: контракт CRM_HOME
 1. Окно выставляет дочерним процессам переменную `CRM_HOME` — корень программы.

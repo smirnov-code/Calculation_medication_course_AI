@@ -11,6 +11,7 @@ build/release/
 .venv/
 .idea/
 __pycache__/
+.clineignore
 
 # Секреты: ключ API лежит в .env и config/settings.json, в релиз идёт только .env.example
 .env

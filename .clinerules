@@ -24,7 +24,7 @@
 ## Git
 1. Один репозиторий на весь проект — корневой: `agent\` и `mcps\` обычные папки, модульных `.git` нет.
 2. Сообщения коммитов — по-русски, коротко о сути; в конце можно ID тикета.
-3. Закрыл тикет — закоммить изменения в корень; `DATA_MEMORY` в git не идёт (правило в ROOT-002).
+3. Закрыл тикет — закоммить код и правила в корень, а память — в отдельном локальном репозитории `DATA_MEMORY\` (в основной репозиторий не входит, см. ROOT-002).
 4. **Запрещено**: `git clean -xdf`, `git clean -xffd` и любые массовые удаления — сотрут `.venv`, `.env` и данные модулей.
 5. Вне git: `.env`, `config\settings.json`, `.venv`, `logs\`, `results\`, `build\.venv|dist|work|release`, `DATA_MEMORY` — см. корневой `.gitignore`.
 6. Меняется контракт MCP: сначала правка сервера (`mcps\mcp_grls`), потом агента (`agent`).
@@ -40,7 +40,7 @@
 
 ## DATA_MEMORY (память проекта)
 1. В корне: `projectbrief.md`, `systemPatterns.md`, `techContext.md`, `progress.md`, `activeContext.md`, `tickets.md` и папка `tickets\`. `activeContext.md` — текущее состояние: цель спринта, «В работе», следующие шаги, блокеры, последние изменения (не больше 5 пунктов).
-2. В модулях (`agent\DATA_MEMORY\`, `mcps\mcp_grls\DATA_MEMORY\`) — справочная память: `projectbrief.md`, `systemPatterns.md`, `techContext.md`, `progress.md`. Перед правкой модуля читай его `techContext.md`; итоги закрытых тикетов — в `progress.md` модуля.
+2. Справочная память модулей — в том же репозитории памяти: `DATA_MEMORY\agent\`, `DATA_MEMORY\mcp_grls\` (`projectbrief.md`, `systemPatterns.md`, `techContext.md`, `progress.md`). Перед правкой модуля читай его `techContext.md`; итоги закрытых тикетов — в `progress.md` модуля.
 3. Первая строка файлов памяти — дата и время: `> Обновлено: 2026-12-23 03:19.` Размер — по существу: `activeContext.md` короткий, память нужна, чтобы не пересказывать проект заново.
 4. Не выдумывать факты о коде: сначала прочитать файл, потом утверждать.
 

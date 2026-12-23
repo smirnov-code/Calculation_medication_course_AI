@@ -4,22 +4,28 @@
 
 Окно на `tkinter` (только стандартная библиотека + необязательный `tkinterdnd2`
 для перетаскивания файлов). Окно — это «пульт»: сам расчёт выполняет агент
-в своём окружении, MCP-сервер агент поднимает сам.
+в общем окружении разработки, MCP-сервер агент поднимает сам.
 
 ## Запуск из исходников
 
+Окружение разработки одно на весь проект — `.venv` в корне (ROOT-004): этим
+интерпретатором запускаются окно, мост агента и сервер ГРЛС, модульных `.venv`
+нет. Поставить окружение с нуля:
+
 ```powershell
 cd C:\Users\Admin\Desktop\Calculation_medication_course_AI
-.\.venv\Scripts\python.exe main.py
-```
-
-Для перетаскивания Excel в окно один раз поставьте библиотеку:
-
-```powershell
+python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Без `tkinterdnd2` окно работает, но файл выбирается кнопкой.
+Запуск окна:
+
+```powershell
+.\.venv\Scripts\python.exe main.py
+```
+
+Без `tkinterdnd2` (он ставится из `requirements.txt` вместе с остальным) окно
+работает, но файл выбирается кнопкой.
 
 ## Как всё связано
 
@@ -27,7 +33,7 @@ cd C:\Users\Admin\Desktop\Calculation_medication_course_AI
 main.py → gui/app.py (окно)
     │  «Рассчитать»
     ▼
-gui/runner.py  →  agent\.venv\Scripts\python.exe  gui\agent_runner.py --file <путь.xlsx>
+gui/runner.py  →  .venv\Scripts\python.exe  gui\agent_runner.py --file <путь.xlsx>
     │                                              │
     │  stdout построчно (журнал окна)              │ sys.path += agent\
     │                                              ▼
@@ -35,7 +41,7 @@ gui/runner.py  →  agent\.venv\Scripts\python.exe  gui\agent_runner.py --file <
     │                                              │
     │                                              ▼
     │                                    agent\mcp_client.py → отдельный процесс
-    │                                              mcps\mcp_grls\server.py (свой .venv)
+    │                                              mcps\mcp_grls\server.py (тот же .venv)
     ▼
 agent\results\<имя>_result_<дата>.xlsx  → кнопка «Открыть результат»
 ```

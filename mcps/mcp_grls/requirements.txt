@@ -1,5 +1,10 @@
-fastmcp
-pandas
-openpyxl
-httpx
-python-dotenv
+# Зависимости сервера ГРЛС (mcps\mcp_grls). Версии зафиксированы по рабочему
+# окружению 23.12: при запуске из исходников и в сборке exe должны стоять одни
+# и те же (ROOT-004).
+fastmcp==4.2.7
+pandas==3.1.2
+openpyxl==3.1.5
+httpx==0.29.0
+python-dotenv==1.2.4
+# BeautifulSoup — разбор HTML ГРЛС (grls_parser.py, grls_card.py)
+beautifulsoup4==4.15.0

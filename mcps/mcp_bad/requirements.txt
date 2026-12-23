@@ -1,6 +1,10 @@
-fastmcp
-pandas
-openpyxl
-requests
-beautifulsoup4
-duckduckgo-search
+# Зависимости сервера БАД (mcps\mcp_bad). К агенту сервер пока не подключён
+# (заглушка «Сеть»), поэтому своё окружение поднимается по этому файлу, когда
+# дойдём до тикетов BAD-*. Версии — по окружению от 23.12.
+fastmcp==4.2.6
+pandas==3.1.2
+openpyxl==3.1.5
+requests==2.34.2
+beautifulsoup4==4.15.0
+# Импорт в pdf_utils.py: from duckduckgo_search import DDGS
+duckduckgo-search==8.1.1

@@ -1,8 +1,9 @@
 """Запуск агента отдельным процессом: вывод построчно уходит в окно.
 
 GUI не импортирует pandas и fastmcp: он запускает мост gui/agent_runner.py
-интерпретатором agent/.venv. Сам MCP-сервер агент поднимает внутри себя
-(mcp_client.py), поэтому окну не нужно следить за ним отдельно.
+интерпретатором .venv из корня проекта (единое окружение разработки, ROOT-004).
+Сам MCP-сервер агент поднимает внутри себя (mcp_client.py), поэтому окну
+не нужно следить за ним отдельно.
 """
 
 from __future__ import annotations
@@ -61,7 +62,7 @@ class AgentRun:
             Команду запуска и рабочую папку процесса.
 
         Raises:
-            FileNotFoundError: Если нет ни agent_runner.exe, ни окружения исходников.
+            FileNotFoundError: Если нет ни agent_runner.exe, ни интерпретатора .venv.
         """
         # Собранная программа: рядом с GUI.exe лежит папка agent_runner с exe
         if config.AGENT_RUNNER_EXE.exists():
@@ -69,15 +70,15 @@ class AgentRun:
                 [str(config.AGENT_RUNNER_EXE), "--file", str(excel)],
                 config.AGENT_RUNNER_EXE.parent,
             )
-        if not config.AGENT_PYTHON.exists():
+        if not config.DEV_PYTHON.exists():
             raise FileNotFoundError(
-                f"Не найден ни {config.AGENT_RUNNER_EXE}, ни интерпретатор агента "
-                f"{config.AGENT_PYTHON}"
+                f"Не найден ни {config.AGENT_RUNNER_EXE}, ни интерпретатор "
+                f"{config.DEV_PYTHON}"
             )
         if not config.AGENT_RUNNER.exists():
             raise FileNotFoundError(f"Не найден мост GUI: {config.AGENT_RUNNER}")
         return (
-            [str(config.AGENT_PYTHON), str(config.AGENT_RUNNER), "--file", str(excel)],
+            [str(config.DEV_PYTHON), str(config.AGENT_RUNNER), "--file", str(excel)],
             config.AGENT_DIR,
         )
 

@@ -2,10 +2,10 @@
 
 Агент не импортирует модули сервера: он общается с ним по протоколу MCP.
 Клиент поднимает server.py отдельным процессом и вызывает инструмент
-get_instruction. Важно: сервер запускается своим интерпретатором — у него
-собственный .venv с httpx, pandas, bs4 и fastmcp.
+get_instruction. Сервер запускается тем же интерпретатором .venv из корня
+проекта, что и всё остальное в разработке (единое окружение, ROOT-004).
 
-Зависимость на стороне агента: fastmcp (pip install fastmcp).
+Зависимости — в корневом requirements.txt (fastmcp и прочее).
 """
 
 from __future__ import annotations
@@ -21,7 +21,8 @@ from fastmcp.client.transports import PythonStdioTransport
 # Папка этого MCP: пути считаем от файла, без хардкода
 MCP_DIR = Path(__file__).resolve().parent
 SERVER_SCRIPT = MCP_DIR / "server.py"
-SERVER_PYTHON = MCP_DIR / ".venv" / "Scripts" / "python.exe"
+# Интерпретатор — единое окружение разработки .venv в корне проекта (ROOT-004)
+SERVER_PYTHON = MCP_DIR.parent.parent / ".venv" / "Scripts" / "python.exe"
 
 
 async def fetch_instruction(drug_name: str, maker: str = "") -> dict[str, Any]:

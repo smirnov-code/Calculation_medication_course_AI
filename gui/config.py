@@ -42,7 +42,10 @@ def _app_dir() -> Path:
 
 APP_DIR = _app_dir()
 AGENT_DIR = APP_DIR / "agent"
-AGENT_PYTHON = AGENT_DIR / ".venv" / "Scripts" / "python.exe"
+# Единое окружение разработки — .venv в корне проекта (ROOT-004): им окно
+# запускает мост gui\agent_runner.py, если рядом нет собранного agent_runner.exe.
+# В собранной программе этот путь не используется: там сначала берётся exe.
+DEV_PYTHON = PROJECT_ROOT / ".venv" / "Scripts" / "python.exe"
 AGENT_RUNNER = PROJECT_ROOT / "gui" / "agent_runner.py"
 # Собранная программа: мост расчёта — exe в папке bin рядом с программой
 AGENT_RUNNER_EXE = APP_DIR / "agent_runner" / "agent_runner.exe"

@@ -1,9 +1,22 @@
-# Зависимости корневого GUI.
-# Само окно использует только стандартную библиотеку Python 3.13 (tkinter).
-# tkinterdnd2 включает перетаскивание Excel-файла в окно; без него
+# Единое окружение разработки — .venv в корне проекта (ROOT-004).
+# Ставится один раз из корня проекта:
+#   python -m venv .venv
+#   .venv\Scripts\python.exe -m pip install -r requirements.txt
+# Этим интерпретатором запускаются окно (main.py), мост gui\agent_runner.py
+# и сервер ГРЛС (mcps\mcp_grls\server.py) — модульных .venv больше нет.
+# Сборка exe это окружение не использует: у неё своё, build\.venv
+# (build\requirements-build.txt).
+#
+# Само окно использует только стандартную библиотеку Python 3.13 (tkinter);
+# tkinterdnd2 включает перетаскивание Excel-файла в окно, без него
 # работает кнопка «Выбрать файл…».
 
-tkinterdnd2>=0.4.2
+tkinterdnd2==0.7.0
 
-# Для сборки GUI.exe (ставится отдельно, когда дойдём до упаковки):
-# pyinstaller>=6.10
+# Агент и сервер ГРЛС — их собственные списки зависимостей (версии там же)
+-r agent/requirements.txt
+-r mcps/mcp_grls/requirements.txt
+
+# Сервер БАД (mcps\mcp_bad) в единое окружение не входит: он ещё не подключён
+# к агенту; его зависимости — в mcps\mcp_bad\requirements.txt.
+

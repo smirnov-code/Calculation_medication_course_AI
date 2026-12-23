@@ -3,8 +3,9 @@
 Сервер не импортируется: агент общается с ним по протоколу MCP. Клиент поднимает
 сервер отдельным процессом: в собранной программе — mcp_grls_server.exe из
 <CRM_HOME>\\mcp_grls_server, при запуске из исходников — server.py на интерпретаторе
-из .venv самого сервера. Все запросы идут в одной сессии, иначе внутренние паузы
-сервера (защита от 503) сбрасываются при каждом перезапуске процесса.
+единого окружения разработки (.venv в корне проекта, ROOT-004). Все запросы идут
+в одной сессии, иначе внутренние паузы сервера (защита от 503) сбрасываются при
+каждом перезапуске процесса.
 """
 
 from __future__ import annotations
@@ -30,7 +31,9 @@ PROJECT_ROOT = Path(CRM_HOME) if CRM_HOME else AGENT_HOME.parent
 MCPS_DIR = PROJECT_ROOT / "mcps"
 GRLS_DIR = MCPS_DIR / "mcp_grls"
 GRLS_SERVER = GRLS_DIR / "server.py"
-GRLS_PYTHON = GRLS_DIR / ".venv" / "Scripts" / "python.exe"
+# Интерпретатор запуска из исходников — единое окружение разработки .venv
+# в корне проекта (ROOT-004); в собранной программе не используется
+DEV_PYTHON = PROJECT_ROOT / ".venv" / "Scripts" / "python.exe"
 GRLS_EXE = PROJECT_ROOT / "mcp_grls_server" / "mcp_grls_server.exe"
 
 # Баннер и rich-логи сервера в консоли агента не нужны: PowerShell красит stderr
@@ -57,17 +60,17 @@ def _resolve_server_launch() -> tuple[Path, str, str]:
 
     Raises:
         FileNotFoundError: Если не найдено ни exe сервера, ни интерпретатор
-            с server.py; в тексте перечислено всё, что искали.
+            .venv с server.py; в тексте перечислено всё, что искали.
     """
     if CRM_HOME and GRLS_EXE.exists():
         return GRLS_EXE, "exe", f"CRM_HOME задан, найден exe сервера {GRLS_EXE}"
-    if GRLS_SERVER.exists() and GRLS_PYTHON.exists():
-        return GRLS_PYTHON, "venv", f"exe не найден, берём server.py на {GRLS_PYTHON}"
+    if GRLS_SERVER.exists() and DEV_PYTHON.exists():
+        return DEV_PYTHON, "venv", f"exe не найден, берём server.py на {DEV_PYTHON}"
     raise FileNotFoundError(
         "Не найден запуск сервера mcp_grls. Искали:\n"
         f"  exe сервера (нужен заданный CRM_HOME): {GRLS_EXE}\n"
         f"  server.py сервера: {GRLS_SERVER}\n"
-        f"  интерпретатор .venv сервера: {GRLS_PYTHON}"
+        f"  интерпретатор .venv проекта: {DEV_PYTHON}"
     )
 
 
@@ -76,10 +79,12 @@ def _make_transport() -> StdioTransport:
 
     Returns:
         Транспорт: для собранного сервера — StdioTransport на его exe,
-        для запуска из исходников — PythonStdioTransport на .venv сервера.
+        для запуска из исходников — PythonStdioTransport на интерпретаторе
+        .venv из корня проекта.
 
     Raises:
-        FileNotFoundError: Если не найдено ни exe сервера, ни server.py с .venv.
+        FileNotFoundError: Если не найдено ни exe сервера, ни server.py
+            с интерпретатором .venv проекта.
     """
     command, kind, reason = _resolve_server_launch()
     SERVER_STDERR_LOG.parent.mkdir(parents=True, exist_ok=True)

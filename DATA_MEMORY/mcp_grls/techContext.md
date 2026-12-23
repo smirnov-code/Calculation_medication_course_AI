@@ -44,7 +44,7 @@ Python 3.13, единое окружение `.venv` в корне (ROOT-004); �
   HTTP 5xx и таймауте (`CARD_ATTEMPTS`, `CARD_PAUSE_MIN/MAX` 30–60 с);
   `grls_one._lookup` — один повтор через 30–60 с при 0 результатов поиска
   (`EMPTY_PAUSE_MIN/MAX`). Паузы — через `grls_pause.wait`.
-- **Ошибки LLM** (AG-002, `ready-to-build`): в `llm_client.ask_json` 401/403 — сразу `LLMError`
+- **Ошибки LLM** (AG-002, 24.12): в `llm_client.ask_json` 401/403 — сразу `LLMError`
   про ключ, 429 — до 3 попыток с паузой 30 с (`RATE_LIMIT_ATTEMPTS`), прочее — до 10 попыток.
 - **Паузы** — `settings.GRLS_PAUSE_*` для батча и `grls_pause.throttle()`
   для одиночных вызовов сервера.

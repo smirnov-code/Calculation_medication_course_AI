@@ -26,7 +26,7 @@
 2. Сообщения коммитов — по-русски, коротко о сути; в конце можно ID тикета.
 3. Закрыл тикет — закоммить код и правила в корень, а память — в отдельном локальном репозитории `DATA_MEMORY\` (в основной репозиторий не входит, см. ROOT-002).
 4. **Запрещено**: `git clean -xdf`, `git clean -xffd` и любые массовые удаления — сотрут `.venv`, `.env` и данные модулей.
-5. Вне git: `.env`, `config\settings.json`, `.venv`, `logs\`, `results\`, `build\.venv|dist|work|release`, `DATA_MEMORY` — см. корневой `.gitignore`.
+5. Вне git: `.env`, `config\settings.json`, `.venv`, `logs\`, `results\`, `data\` и `instructions\` модулей, `build\.venv|dist|work|release`, `DATA_MEMORY` — см. корневой `.gitignore` (разделы по блокам).
 6. Меняется контракт MCP: сначала правка сервера (`mcps\mcp_grls`), потом агента (`agent`).
 
 ## Жесткие ограничения и экономия контекста

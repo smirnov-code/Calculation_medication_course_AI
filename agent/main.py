@@ -1,6 +1,6 @@
 """Точка входа: выбор Excel-файла, обработка строк и сохранение результата."""
 
-from app_log import get_logger, setup
+from agent_log import get_logger, setup
 from excel_processor import process_excel, save_result, select_file
 
 logger = get_logger("agent.main")

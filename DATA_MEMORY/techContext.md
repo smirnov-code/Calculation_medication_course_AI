@@ -1,4 +1,4 @@
-> Обновлено: 2026-12-24 00:53.
+> Обновлено: 2026-12-24 15:10.
 
 # Tech context — стек, окружения, ограничения
 
@@ -14,7 +14,7 @@
 | BeautifulSoup4 | — | разбор HTML ГРЛС (`grls_parser.py`, `grls_card.py`) |
 | python-dotenv | — | чтение `.env` в агенте и сервере |
 | tkinter + tkinterdnd2 | tkinterdnd2 ≥ 0.4.2 | окно, перетаскивание файла |
-| PyInstaller | 6.22.3 | сборка трёх exe |
+| PyInstaller | 6.22.3 | сборка двух exe |
 
 ## Окружения (ROOT-004, 23.12: два вместо пяти)
 1. `.venv` в корне — единое окружение разработки: окно, мост агента, сервер ГРЛС.
@@ -28,13 +28,15 @@
 
 ## Сборка
 1. Команда: `python build\build_all.py` (создать окружение и поставить зависимости) или
-   `python build\build_all.py --skip-install` (только пересобрать). Флаг `--target gui|agent|grls`.
-2. Spec-файлы: `build\gui.spec` (onefile, без консоли), `build\agent_runner.spec` и
-   `build\mcp_grls_server.spec` (onedir, консоль нужна для stdio-протокола).
+   `python build\build_all.py --skip-install` (только пересобрать). Флаг `--target gui|agent`.
+2. Spec-файлы: `build\gui.spec` (onefile, без консоли) и `build\agent_runner.spec`
+   (onedir, консоль нужна для stdio-протокола). С ROOT-007 в бандл расчёта входят и модули
+   сервера ГРЛС (`GRLS_MODULES`); отдельного `mcp_grls_server.spec` больше нет.
 3. Особенность: `mcp.cli` при импорте делает `sys.exit` — в spec исключён
    (`collect_submodules("mcp", filter=...)`), иначе exe падал на старте.
-4. Результат: `build\release\Расчёт курса лекарств\` — 317 МБ; копия на рабочем столе
-   `C:\Users\Admin\Desktop\Расчёт курса лекарств`.
+4. Результат: `build\release\Расчёт курса лекарств\` — 213,6 МБ (было 317 МБ из трёх exe):
+   окно 15,0 МБ + `bin\agent_runner\agent_runner.exe` 23,4 МБ (он же сервер ГРЛС); копия
+   на рабочем столе `C:\Users\Admin\Desktop\Расчёт курса лекарств` обновляется после сборки.
 5. Всё сборочное — в `build\`: `build\.venv` (окружение), `build\dist` и `build\work`
    (промежуточная сборка), `build\release` (итог), `build\README.md` (описание сборки).
    Всё это в git не входит; в корне от сборки остаётся только папка `build\`.
@@ -67,6 +69,6 @@
 ## Ограничения и известные особенности
 1. Только Windows: пути с `\`, `.venv\Scripts`, DPI-awareness окна; exe не подписан — SmartScreen
    предупреждает при первом запуске.
-2. Один exe невозможен: одноимённые модули верхнего уровня (см. `systemPatterns.md`).
+2. Один exe невозможен: окну нужна сборка без консоли (`console=False`), а расчёту и серверу — stdio (см. `systemPatterns.md`); с ROOT-007 exe два.
 3. Сайт ГРЛС нестабилен (503, 500): прогон на десятки препаратов идёт минуты — это норма; повторы — GR-002.
 4. Тестов (pytest) и CI пока нет; проверка ручная, по критериям приёмки тикетов.

@@ -1,8 +1,8 @@
 """Клиент к MCP-серверу mcp_grls: поиск препарата в ГРЛС и скачивание инструкции.
 
 Сервер не импортируется: агент общается с ним по протоколу MCP. Клиент поднимает
-сервер отдельным процессом: в собранной программе — mcp_grls_server.exe из
-<CRM_HOME>\\mcp_grls_server, при запуске из исходников — server.py на интерпретаторе
+сервер отдельным процессом: в собранной программе — тот же exe агента с ключом
+--mcp-server (ROOT-007), при запуске из исходников — server.py на интерпретаторе
 единого окружения разработки (.venv в корне проекта, ROOT-004). Все запросы идут
 в одной сессии, иначе внутренние паузы сервера (защита от 503) сбрасываются при
 каждом перезапуске процесса.
@@ -13,20 +13,22 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import sys
 from pathlib import Path
 from typing import Any
 
 from fastmcp import Client
 from fastmcp.client.transports import PythonStdioTransport, StdioTransport
 
-from app_log import AGENT_HOME, CRM_HOME, LOGS_DIR, get_logger
+from agent_log import AGENT_HOME, CRM_HOME, LOGS_DIR, get_logger
 
 logger = get_logger("agent.mcp_grls")
 
 # Пути к MCP. В собранном exe Path(__file__) ведёт во временную папку распаковки,
 # поэтому корень программы берём из CRM_HOME: данные сервера лежат в
-# <CRM_HOME>\mcps\mcp_grls, а собранный сервер — в <CRM_HOME>\mcp_grls_server.
-# Без переменной (запуск из исходников) всё считаем от файла агента, как раньше.
+# <CRM_HOME>\mcps\mcp_grls, а сам сервер поднимается тем же exe агента с ключом
+# --mcp-server (ROOT-007). Без переменной (запуск из исходников) всё считаем
+# от файла агента, как раньше.
 PROJECT_ROOT = Path(CRM_HOME) if CRM_HOME else AGENT_HOME.parent
 MCPS_DIR = PROJECT_ROOT / "mcps"
 GRLS_DIR = MCPS_DIR / "mcp_grls"
@@ -34,7 +36,8 @@ GRLS_SERVER = GRLS_DIR / "server.py"
 # Интерпретатор запуска из исходников — единое окружение разработки .venv
 # в корне проекта (ROOT-004); в собранной программе не используется
 DEV_PYTHON = PROJECT_ROOT / ".venv" / "Scripts" / "python.exe"
-GRLS_EXE = PROJECT_ROOT / "mcp_grls_server" / "mcp_grls_server.exe"
+# Ключ, с которым exe агента запускает MCP-сервер ГРЛС (ROOT-007)
+MCP_SERVER_FLAG = "--mcp-server"
 
 # Баннер и rich-логи сервера в консоли агента не нужны: PowerShell красит stderr
 # красным, а сообщения сервера идут именно туда. Выключаем на стороне процесса.
@@ -49,26 +52,28 @@ SERVER_STDERR_LOG = LOGS_DIR / "mcp_grls_server_stderr.log"
 CALL_TIMEOUT = 900.0
 
 
-def _resolve_server_launch() -> tuple[Path, str, str]:
-    """Выбирает, чем запускать сервер mcp_grls: собранным exe или server.py на .venv.
+def _resolve_server_launch() -> tuple[Path, list[str], str, str]:
+    """Выбирает, чем запускать сервер mcp_grls: тем же exe с --mcp-server или server.py на .venv.
 
     Функция чистая: ничего не запускает, не логирует и не создаёт папки.
 
     Returns:
-        Кортеж: программа запуска (exe сервера или интерпретатор .venv),
-        вид запуска ("exe" или "venv") и причина выбора для журнала.
+        Кортеж: программа запуска (тот же exe агента или интерпретатор .venv),
+        её аргументы, вид запуска ("exe" или "venv") и причина выбора для журнала.
 
     Raises:
-        FileNotFoundError: Если не найдено ни exe сервера, ни интерпретатор
-            .venv с server.py; в тексте перечислено всё, что искали.
+        FileNotFoundError: Если не найдено ни exe с режимом сервера, ни
+            интерпретатор .venv с server.py; в тексте перечислено всё, что искали.
     """
-    if CRM_HOME and GRLS_EXE.exists():
-        return GRLS_EXE, "exe", f"CRM_HOME задан, найден exe сервера {GRLS_EXE}"
+    if CRM_HOME and getattr(sys, "frozen", False):
+        reason = f"CRM_HOME задан, сервер поднимает тот же exe {sys.executable} с ключом {MCP_SERVER_FLAG}"
+        return Path(sys.executable), [MCP_SERVER_FLAG], "exe", reason
     if GRLS_SERVER.exists() and DEV_PYTHON.exists():
-        return DEV_PYTHON, "venv", f"exe не найден, берём server.py на {DEV_PYTHON}"
+        reason = f"запуск из исходников, берём server.py на {DEV_PYTHON}"
+        return DEV_PYTHON, [str(GRLS_SERVER)], "venv", reason
     raise FileNotFoundError(
         "Не найден запуск сервера mcp_grls. Искали:\n"
-        f"  exe сервера (нужен заданный CRM_HOME): {GRLS_EXE}\n"
+        f"  exe агента с ключом {MCP_SERVER_FLAG} (нужен заданный CRM_HOME): {sys.executable}\n"
         f"  server.py сервера: {GRLS_SERVER}\n"
         f"  интерпретатор .venv проекта: {DEV_PYTHON}"
     )
@@ -78,24 +83,27 @@ def _make_transport() -> StdioTransport:
     """Выбирает запуск сервера, пишет решение в журнал и создаёт stdio-транспорт.
 
     Returns:
-        Транспорт: для собранного сервера — StdioTransport на его exe,
-        для запуска из исходников — PythonStdioTransport на интерпретаторе
-        .venv из корня проекта.
+        Транспорт: в собранном exe — StdioTransport на тот же exe с ключом
+        --mcp-server, при запуске из исходников — PythonStdioTransport на
+        интерпретаторе .venv из корня проекта.
 
     Raises:
-        FileNotFoundError: Если не найдено ни exe сервера, ни server.py
-            с интерпретатором .venv проекта.
+        FileNotFoundError: Если не найдено ни exe с режимом сервера, ни
+            server.py с интерпретатором .venv проекта.
     """
-    command, kind, reason = _resolve_server_launch()
+    command, args, kind, reason = _resolve_server_launch()
     SERVER_STDERR_LOG.parent.mkdir(parents=True, exist_ok=True)
     logger.info("MCP mcp_grls: вид запуска %s — %s", kind, reason)
     if kind == "exe":
         # Рабочую папку задаём явно: иначе сервер унаследует cwd агента
         # (agent_runner) и его относительные записи уедут не туда
-        logger.info("MCP mcp_grls: команда %s, рабочая папка %s", command, PROJECT_ROOT)
+        logger.info(
+            "MCP mcp_grls: команда %s %s, рабочая папка %s",
+            command, " ".join(args), PROJECT_ROOT,
+        )
         return StdioTransport(
             command=str(command),
-            args=[],
+            args=args,
             env={**os.environ, **SERVER_ENV},
             cwd=str(PROJECT_ROOT),
             log_file=SERVER_STDERR_LOG,

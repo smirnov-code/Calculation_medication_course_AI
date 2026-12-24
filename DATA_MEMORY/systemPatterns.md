@@ -1,4 +1,4 @@
-> Обновлено: 2026-12-24 00:53.
+> Обновлено: 2026-12-24 15:10.
 
 # System patterns — архитектура и ключевые решения
 
@@ -19,25 +19,27 @@
 GUI.exe (gui/)                      окно: выбор файла, настройки, журнал
   └─ agent_runner.exe               мост: GUI → агент, обмен маркерами в stdout
        ├─ agent/*.py                Excel → ГРЛС → PDF → LLM → Excel
-       │    └─ MCP stdio ──► mcp_grls_server.exe   (FastMCP, 4 инструмента)
+       │    └─ MCP stdio ──► agent_runner.exe --mcp-server   (FastMCP, 4 инструмента)
        └─ (ключ, модель, адрес API) из agent/.env
 ```
 1. Окно ничего не считает: оно запускает процесс и читает строки-маркеры `@@LOG@@`, `@@RESULT@@`, `@@ERROR@@`, `@@DONE@@<код>` (`gui/runner.py` ↔ `gui/agent_runner.py`).
 2. Агент не импортирует сервер: общается по протоколу MCP через stdin/stdout одной сессией на весь прогон (`agent/mcp_client.py`).
 3. Все внешние вызовы (ГРЛС, LLM) живут на стороне сервера, кроме расчёта курса: PDF-текст разбирает и курс считает агент (`agent/llm_course.py`).
 
-## Почему три exe, а не один
-1. **Конфликт имён в бандле**: в `agent\` и `mcps\mcp_grls\` есть одноимённые модули верхнего уровня —
-   `app_log.py` (оба с плоским импортом `from app_log import setup`) и `main.py` (в бандлы не входит,
-   его нет в `AGENT_MODULES`/`GRLS_MODULES`). Конфликтует в сборке один `app_log`: PyInstaller держит
-   модуль под его именем, два разных в один exe не положить.
-2. **Сервер ГРЛС — отдельный процесс** по MCP stdio: агент запускает `mcp_grls_server.exe`
-   (`mcp_client._resolve_server_launch` → `GRLS_EXE`), поэтому у него свой исполняемый файл.
+## Почему два exe, а не один (ROOT-007, 24.12)
+1. **Сервер ГРЛС — отдельный процесс, но не отдельный exe**: модули сервера (`mcps\mcp_grls\*.py`)
+   собраны в бандл расчёта, и тот же `agent_runner.exe` с ключом `--mcp-server` поднимает сервер
+   по MCP stdio (`gui\agent_runner.py::_run_mcp_server`; в этом режиме в stdout ничего не печатается).
+   Агент запускает его сам (`mcp_client._resolve_server_launch` → `sys.executable --mcp-server`,
+   `cwd = CRM_HOME`). Библиотеки (python313.dll, numpy/openblas, `_pydantic_core`, `libcrypto`
+   и прочие) лежат в бандле один раз: до ROOT-007 релиз был 317 МБ из трёх exe.
+2. **Конфликт имён снят переименованием**: в `agent\` модуль логирования теперь `agent_log.py`,
+   имя `app_log` осталось только у сервера ГРЛС; в общем бандле оба плоских модуля и `settings`/`paths`
+   сервера живут под своими именами (`AGENT_MODULES` + `GRLS_MODULES` в `build\agent_runner.spec`).
 3. **Окно намеренно лёгкое и без консоли**: `gui.spec` исключает pandas/fastmcp/pymupdf
-   (GUI ~15 МБ), а агенту и серверу консоль (stdin/stdout) нужна.
-Итого: `Расчёт курса лекарств.exe` + `agent_runner\agent_runner.exe` + `mcp_grls_server\mcp_grls_server.exe`.
-Объединить до двух exe можно, переименовав `agent\app_log.py` и запуская сервер тем же exe с ключом
-`--mcp-server`; до одного — ещё и слить окно с агентом (упирается в `console=False` против stdio).
+   (GUI ~15 МБ), а расчёту и серверу консоль (stdin/stdout) нужна.
+Итого: `Расчёт курса лекарств.exe` + `bin\agent_runner\agent_runner.exe` (он же сервер ГРЛС).
+До одного exe — только слиянием окна с агентом, упирается в `console=False` против stdio.
 
 ## Пути данных: контракт CRM_HOME
 1. Окно выставляет дочерним процессам переменную `CRM_HOME` — корень программы.

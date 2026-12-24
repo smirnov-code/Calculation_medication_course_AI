@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from app_log import AGENT_HOME, get_logger
+from agent_log import AGENT_HOME, get_logger
 from excel_styles import apply_instruction_links, style_result_file
 from llm_course import course_for_pdf
 from mcp_client import get_instructions

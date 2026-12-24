@@ -1,4 +1,4 @@
-> Обновлено: 2026-12-24 00:53.
+> Обновлено: 2026-12-24 15:10.
 
 # Технический контекст agent
 
@@ -24,16 +24,16 @@ Python 3.13, единое окружение `.venv` в корне (ROOT-004); �
 | `llm_course.py` | `ask_json`, кэш, `choose_section`, `calculate_course`, `course_for_pdf` |
 | `pdf_text.py` | `extract_text`, `find_headings`, `slice_between`, `section_by_headings`, `keyword_section` |
 | `excel_styles.py` | `style_result_file` (шапка, ширины ≤60, `freeze_panes="A2"`), `apply_instruction_links` |
-| `app_log.py` | `CRM_HOME`, `AGENT_HOME`, `LOGS_DIR`, `setup(stem)`, `get_logger` |
+| `agent_log.py` | `CRM_HOME`, `AGENT_HOME`, `LOGS_DIR`, `setup(stem)`, `get_logger` (до ROOT-007 — `app_log.py`) |
 
 ## Пути и окружение
-- `app_log.CRM_HOME` = `os.getenv("CRM_HOME", "").strip()`; `AGENT_HOME` =
+- `agent_log.CRM_HOME` = `os.getenv("CRM_HOME", "").strip()`; `AGENT_HOME` =
   `<CRM_HOME>\agent` либо папка модуля; `LOGS_DIR = AGENT_HOME / "logs"`.
 - `excel_processor.DATA_DIR = AGENT_HOME / "data"`, `RESULTS_DIR = AGENT_HOME / "results"`.
 - `mcp_client.PROJECT_ROOT = CRM_HOME` либо `AGENT_HOME.parent`;
-  `GRLS_EXE = <корень>\mcp_grls_server\mcp_grls_server.exe`;
   `GRLS_SERVER = <корень>\mcps\mcp_grls\server.py`; `DEV_PYTHON = <корень>\.venv\Scripts\python.exe`
-  (единое окружение разработки, ROOT-004).
+  (единое окружение разработки, ROOT-004); `MCP_SERVER_FLAG = "--mcp-server"` — с ним exe агента
+  поднимает сервер ГРЛС (`sys.executable --mcp-server`, `cwd = CRM_HOME`; ROOT-007).
 
 ## Что помнить при правках кода
 1. **`_resolve_server_launch()` — чистая**: не логирует, не создаёт папок; её

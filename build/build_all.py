@@ -1,17 +1,16 @@
-"""Сборка программы в один каталог: GUI.exe + агент + MCP-сервер ГРЛС.
+"""Сборка программы в один каталог: GUI.exe + один exe расчёта и сервера ГРЛС.
 
-Почему три exe, а не один: в agent/ и mcps/mcp_grls/ есть одноимённые модули
-верхнего уровня (app_log.py, settings.py, paths.py) с плоскими импортами
-(`from app_log import setup`). PyInstaller не может положить их в один бандл,
-не переименовывая код модулей. Поэтому каждый блок собирается своим exe,
-а пользователь запускает один GUI.exe — окно само вызывает остальные.
+Два exe, а не один: окно намеренно лёгкое и без консоли (console=False), а
+расчёту и MCP-серверу ГРЛС нужна консоль (stdio-протокол). Сервер при этом
+отдельным exe не собирается: его модули лежат в бандле расчёта, и тот же exe
+поднимает сервер с ключом --mcp-server (ROOT-007). Пользователь запускает
+один GUI.exe — окно само вызывает расчёт.
 
 Что получается в release/<папка>:
 
     Расчёт курса лекарств.exe        программа (onefile, без консоли)
     Инструкция к программе.txt       как пользоваться
-    bin\\agent_runner\\...exe          расчёт (pandas, fastmcp, pymupdf)
-    bin\\mcp_grls_server\\...exe        сервер ГРЛС (stdio MCP)
+    bin\\agent_runner\\...exe          расчёт (pandas, fastmcp, pymupdf) и сервер ГРЛС
     bin\\agent\\, bin\\mcps\\mcp_grls\\   .env, logs, results (создаются при работе)
 
 Запуск из корня проекта:
@@ -45,10 +44,10 @@ GUI_EXE_NAME = "Расчёт курса лекарств"
 READ_ME_NAME = "Инструкция к программе.txt"
 
 # Сборочные задания: имя задания -> spec-файл в папке build/
+# Сервер ГРЛС отдельным exe не собирается: его модули в бандле расчёта (ROOT-007)
 TARGETS: dict[str, str] = {
     "gui": "gui.spec",
     "agent": "agent_runner.spec",
-    "grls": "mcp_grls_server.spec",
 }
 
 ENV_EXAMPLE = """# Ключ и модель для proxyapi.ru.
@@ -78,8 +77,8 @@ READ_ME = """Расчёт курса лекарств — как пользов�
 
 Папка bin — внутренние файлы программы
 --------------------------------------
-Раздел bin трогать не нужно: там лежат сам расчёт, сервер поиска инструкций
-и служебные журналы.
+Раздел bin трогать не нужно: там лежат сам расчёт (он же запускает сервер
+поиска инструкций) и служебные журналы.
 
 Где искать готовые файлы
 ------------------------
@@ -170,7 +169,7 @@ def build_target(venv_python: Path, target: str) -> None:
 
     Args:
         venv_python: Интерпретатор сборочного окружения с PyInstaller.
-        target: Ключ из TARGETS (gui, agent, grls).
+        target: Ключ из TARGETS (gui, agent).
     """
     spec = BUILD_DIR / TARGETS[target]
     run(
@@ -219,10 +218,10 @@ def make_release() -> Path:
         raise SystemExit(f"{gui_exe.name} не собран: сначала выполните --target gui")
     shutil.copy2(gui_exe, folder / gui_exe.name)
 
-    # Всё внутреннее — в папку bin: в корне остаются только программа и инструкция
+    # Всё внутреннее — в папку bin: в корне остаются только программа и инструкция.
+    # Сервер ГРЛС отдельным exe не копируется: он в бандле расчёта (ROOT-007)
     bin_dir = folder / "bin"
     copy_tree(DIST_DIR / "agent_runner", bin_dir / "agent_runner")
-    copy_tree(DIST_DIR / "mcp_grls_server", bin_dir / "mcp_grls_server")
 
     agent_folder = bin_dir / "agent"
     agent_folder.mkdir(parents=True)

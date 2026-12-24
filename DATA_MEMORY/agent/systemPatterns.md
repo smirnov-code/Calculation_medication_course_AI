@@ -1,4 +1,4 @@
-> Обновлено: 2026-12-24 00:53.
+> Обновлено: 2026-12-24 15:10.
 
 # Архитектура и решения agent
 
@@ -9,15 +9,16 @@ excel_processor.process_excel  разбор Excel, сбор запросов, р
   ├── mcp_client.get_instructions   MCP-клиент к mcp_grls (одна сессия на всю пачку)
   └── llm_course.course_for_pdf     PDF -> раздел о дозах -> дозы -> дни (кэш)
 excel_processor.save_result    Excel + excel_styles (шапка, ширины, ссылки)
-app_log                        CRM_HOME / AGENT_HOME, журнал сессии, get_logger
+agent_log                      CRM_HOME / AGENT_HOME, журнал сессии, get_logger
 ```
 Модули: `main`, `excel_processor`, `mcp_client`, `llm_course`, `pdf_text`,
-`excel_styles`, `app_log`. Новые модули не заводить: `build\agent_runner.spec`
-перечисляет их явно в `AGENT_MODULES`.
+`excel_styles`, `agent_log` (до ROOT-007 — `app_log`: имя освободили модулю сервера ГРЛС).
+Новые модули не заводить: `build\agent_runner.spec` перечисляет их явно в `AGENT_MODULES`.
 
 В релизе точка входа — мост `gui\agent_runner.py` (собирается в `agent_runner.exe`): зовёт
-`app_log.setup("agent")` → `process_excel` → `save_result`, итог окну отдаёт маркерами
+`agent_log.setup("agent")` → `process_excel` → `save_result`, итог окну отдаёт маркерами
 `@@RESULT@@`/`@@LOG@@`/`@@ERROR@@`/`@@DONE@@`. `main.py` с `select_file()` — запуск из исходников.
+Тот же exe с ключом `--mcp-server` поднимает MCP-сервер ГРЛС (ROOT-007).
 
 ## Поток по строкам
 1. `process_excel` читает файл, находит колонки (`find_type_column`,
@@ -37,10 +38,10 @@ app_log                        CRM_HOME / AGENT_HOME, журнал сессии,
 ## Ключевые решения и почему так
 | Решение | Причина |
 |---|---|
-| Сервер — отдельным процессом по MCP, не импортом | сервер — свой процесс со своим интерпретатором (раньше свой `.venv`, с ROOT-004 — единый `.venv` в корне); контракт — JSON-строки инструментов |
+| Сервер — отдельным процессом по MCP, не импортом | контракт — JSON-строки инструментов; с ROOT-007 это тот же exe агента с ключом `--mcp-server` (раньше — свой exe, до ROOT-004 — свой `.venv`) |
 | Одна сессия `Client` на всю пачку (`_fetch_many`) | внутренние паузы сервера против 503 живут в процессе; перезапуск их сбрасывал |
 | `CRM_HOME` как контракт путей | в PyInstaller `Path(__file__)` ведёт в `_MEIxxxx`; переменную ставит окно |
-| `_resolve_server_launch()` — чистая функция | выбор «exe или server.py на .venv» тестируется без запуска; причина пишется в журнал |
+| `_resolve_server_launch()` — чистая функция | выбор «exe с `--mcp-server` или server.py на .venv» тестируется без запуска; причина пишется в журнал |
 | Кэш `_sections` (по имени PDF) и `_courses` (по «PDF + упаковка») | заголовки и раздел — самые дорогие запросы; повторные строки денег не стоят |
 | Раздел ищет модель по **заголовкам**, а не по всему тексту | дешевле по токенам и точнее: модель видит структуру, текст режется по смещениям |
 | Резерв: `keyword_section` → вся инструкция | лучше дороже, чем без курса; случай попадает в журнал |
@@ -56,7 +57,7 @@ app_log                        CRM_HOME / AGENT_HOME, журнал сессии,
 - Колонки результата: `INSTRUCTION_COLUMN`, `COURSE_COLUMN`, `SECTION_COLUMN`.
 
 ## Логирование
-1. `app_log.setup("agent")` — `logs\<stem>_<дата>_<время>.log`, в консоль и файл;
+1. `agent_log.setup("agent")` — `logs\<stem>_<дата>_<время>.log`, в консоль и файл;
    вызывается первым в `main.main()`.
 2. `get_logger("agent.excel")` и т.п. — по модулю; сторонние библиотеки
    (`httpx`, `fastmcp`, `openpyxl`) — только WARNING, чтобы не шуметь.

@@ -8,7 +8,7 @@ from openpyxl.utils import get_column_letter
 from openpyxl.workbook.workbook import Workbook
 from openpyxl.worksheet.worksheet import Worksheet
 
-from app_log import get_logger
+from agent_log import get_logger
 
 logger = get_logger("agent.excel_styles")
 

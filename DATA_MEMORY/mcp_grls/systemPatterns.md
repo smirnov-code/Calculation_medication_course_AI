@@ -1,4 +1,4 @@
-> Обновлено: 2026-12-24 00:53.
+> Обновлено: 2026-12-24 15:10.
 
 # Архитектура и решения mcp_grls
 
@@ -49,8 +49,10 @@ grls_one.process_drug(name, maker)        ← ЯДРО: ровно один пр
 Агент не импортирует модули сервера — общается по протоколу MCP; рабочий пример —
 `client_example.py` (`fastmcp.Client` + `PythonStdioTransport`). Что важно не забыть:
 
-- **`python_cmd` обязателен** — путь к `.venv\Scripts\python.exe` в корне (ROOT-004): транспорт
-  по умолчанию берёт текущий интерпретатор, а серверу нужны `httpx`, `pandas`, `bs4`.
+- **В exe** сервер поднимает тот же `agent_runner.exe` с ключом `--mcp-server`
+  (`StdioTransport`, `cwd = CRM_HOME`; ROOT-007), из исходников — `server.py` на `.venv` корня.
+- **`python_cmd` обязателен** для запуска из исходников — путь к `.venv\Scripts\python.exe` в корне
+  (ROOT-004): транспорт по умолчанию берёт текущий интерпретатор, а серверу нужны `httpx`, `pandas`, `bs4`.
 - Инструмент возвращает **строку** JSON — нужен `json.loads`.
 - `instruction` — путь от корня сервера (`results\instructions\...pdf`),
   `instruction_path` — полный путь, `card_url` — веб-ссылка на карточку ГРЛС.

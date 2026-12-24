@@ -11,7 +11,7 @@ from pathlib import Path
 import httpx
 from dotenv import load_dotenv
 
-from app_log import AGENT_HOME, get_logger
+from agent_log import AGENT_HOME, get_logger
 from pdf_text import extract_text, find_headings, keyword_section, section_by_headings
 
 # Ключ читается из <CRM_HOME>\agent\.env, если задан CRM_HOME,

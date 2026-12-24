@@ -28,7 +28,7 @@ def _base_dir() -> tuple[Path, str]:
         return Path(home) / "mcps" / "mcp_grls", "CRM_HOME задан"
     if getattr(sys, "frozen", False):
         exe_dir = Path(sys.executable).resolve().parent
-        # Раскладка релиза: exe в CRM_HOME\\mcp_grls_server\\, данные в
+        # Раскладка релиза: exe в CRM_HOME\\agent_runner\\, данные в
         # CRM_HOME\\mcps\\mcp_grls. Проверяем оба уровня подъёма от папки exe:
         # один (CRM_HOME рядом) и два (если exe лежит глубже).
         for candidate in (

@@ -18,7 +18,9 @@ No API key is stored in the repository — put your own proxyapi.ru key into `ag
 
 ![Главное окно](screenshots/main_window.png)
 
-![Настройки](screenshots/settings_window.png)
+| Вкладка «Настройки» | Ошибка «Ключ proxyapi.ru не принят» |
+|---|---|
+| ![Настройки](screenshots/settings_window.png) | ![Ошибка](screenshots/error_window.png) |
 
 Фрагмент «до → после» — файлы `examples\example_input.xlsx` и `examples\example_result.xlsx`:
 

@@ -77,7 +77,7 @@ copy agent\.env.example agent\.env      # вписать свой PROXYAPI_KEY
 
 ## Что смотреть дальше
 
-- `ARCHITECTURE.md` — инструменты MCP, контракт `CRM_HOME`, кэши, защита от галлюцинаций.
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — инструменты MCP, контракт `CRM_HOME`, кэши, защита от галлюцинаций.
 - `DATA_MEMORY\` — память проекта: решения, причины, история закрытых тикетов.
 - `build\README.md` — сборка, структура релиза, два exe.
 - `examples\` — вход и результат без запуска; `screenshots\` — снимки окна.

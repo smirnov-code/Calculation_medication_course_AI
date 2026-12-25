@@ -1,4 +1,4 @@
-> Обновлено: 2026-12-25 14:10.
+> Обновлено: 2026-12-25 14:25.
 
 # Progress — что работает, что осталось (корень)
 
@@ -66,7 +66,7 @@
    «инструкция сохранена (попытка 1/3)»; неверный ключ — одна строка `@@ERROR@@` и код 1 (exe и исходники);
    копия на рабочем столе обновлена с сохранением настроек и ключей.
 
-9. **ROOT-008** (25.12): `agent\.env.example` (без ключа: `PROXYAPI_KEY=` пустой, модель и адрес — как `DEFAULT_MODEL`/`DEFAULT_BASE_URL` в `gui\config.py`) и `ARCHITECTURE.md` в корне (92 строки): схема GUI → агент → MCP stdio → ГРЛС/LLM, 4 инструмента сервера, два exe, `CRM_HOME`, антибан и таймауты, кэши, защита от галлюцинаций; `git check-ignore` шаблон не накрывает.
+9. **ROOT-008** (25.12): `agent\.env.example` (без ключа: `PROXYAPI_KEY=` пустой, модель и адрес — как `DEFAULT_MODEL`/`DEFAULT_BASE_URL` в `gui\config.py`) и `ARCHITECTURE.md` (92 строки; с 25.12 лежит в `docs\ARCHITECTURE.md`, см. ROOT-013): схема GUI → агент → MCP stdio → ГРЛС/LLM, 4 инструмента сервера, два exe, `CRM_HOME`, антибан и таймауты, кэши, защита от галлюцинаций; `git check-ignore` шаблон не накрывает.
 
 10. **ROOT-012** (25.12): `.gitattributes` в корне — `* text=auto eol=lf` (переводы строк не зависят от
     `core.autocrlf`), бинарники (`png`/`jpg`/`jpeg`/`ico`/`xlsx`/`pdf`/`exe`/`zip`) — `binary`. В индексе уже был LF
@@ -97,6 +97,11 @@
     `build\dist|work|release`, `config\settings.json`. `origin` → `github.com/smirnov-code/Calculation_medication_course_AI`,
     `main` запушена (коммит `62803a0`), вход — Git Credential Manager (браузер, аккаунт `smirnov-code`).
     Осталось на стороне GitHub (делает пользователь): `LICENSE` (MIT), описание, topics, закрепление репозитория.
+14. **ROOT-013** (25.12): `ARCHITECTURE.md` перенесён в `docs\ARCHITECTURE.md` (`git mv`), в шапке файла
+    пометка «пути — от корня репозитория»; в `README.md` («Что смотреть дальше») — ссылка
+    `[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)`. В корне остались только нужные GitHub и инструментам
+    файлы: `README.md`, `LICENSE`, `.gitignore`, `.gitattributes`, `pyproject.toml`, `requirements*.txt`.
+    `git ls-files` — 92 файла (94 было до закрытия ROOT-010 и ROOT-011: удалены два файла тикетов).
 
 ## Осталось сделать
 1. `mcp_bad`: сервер умеет искать инструкции БАДов (DuckDuckGo), но агент его не вызывает — БАДы пока идут заглушкой «Сеть».

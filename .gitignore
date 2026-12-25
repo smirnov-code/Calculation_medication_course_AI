@@ -6,6 +6,9 @@
 # Служебные папки Python и файл оркестратора
 __pycache__/
 .clineignore
+# Кэши pytest и ruff (ROOT-010): в репозиторий не идут
+.pytest_cache/
+.ruff_cache/
 
 # Сборочные папки: всё сборочное живёт в build/ (см. build/README.md)
 build/.venv/

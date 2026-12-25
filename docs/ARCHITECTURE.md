@@ -24,7 +24,7 @@
 
 | Инструмент | Что делает |
 |---|---|
-| `get_drug_name(raw_name)` | LLM чистит строку из чека до названия препарата |
+| `get_drug_name(raw_name)` | LLM чистит строку выгрузки до названия препарата |
 | `get_instruction(drug_name, maker="")` | поиск в ГРЛС → выбор варианта LLM → карточка → PDF |
 | `fill_names_from_excel(file_name, limit)` | пакетно заполняет колонку «название от llm» |
 | `fill_trade_names_from_grls(file_name, limit)` | пакетно собирает данные ГРЛС и скачивает инструкции |

@@ -1,4 +1,4 @@
-> Обновлено: 2026-12-25 12:49.
+> Обновлено: 2026-12-25 14:10.
 
 # Progress — что работает, что осталось (корень)
 
@@ -83,9 +83,24 @@
     `excel_styles.style_result_file`), ключа и личных данных нет. Расширение снимков — `.png` строчными:
     на GitHub пути чувствительны к регистру.
 
+12. **ROOT-010** (25.12): тесты pytest без сети и ключа (`tests\` — `conftest.py`, 6 файлов тестов,
+    фикстура `grls_search.html`; 64 теста), `pyproject.toml` (pytest + ruff, набор `E4,E7,E9,F,W`),
+    `requirements-test.txt` (без `fastmcp` — заглушка в `conftest.py`), `.github\workflows\ci.yml`,
+    бейдж CI в `README.md`. Первый прогон CI упал (код 2, `No module named 'gui'`): консольный
+    `pytest.exe` не добавляет корень проекта в `sys.path` — в `conftest.py` добавлен корень.
+    Второй прогон зелёный, бейдж «CI - passing»; локально `pytest.exe -q` — 64 passed, `ruff` чисто.
+    Экшены — `actions/checkout@v7`, `actions/setup-python@v7` (Node.js 24 вместо 20).
+13. **ROOT-011** (25.12): гигиена и публикация. `.gitignore` — добавлены `.pytest_cache/` и `.ruff_cache/`;
+    `screenshots/` и `examples/` не игнорируются. История проверена на секреты: в коммитах только
+    `.env.example`, реального ключа нет (фейки `sk-test`/`sk-new` — в `tests\test_env_files.py`).
+    `git ls-files` — 94 файла, в индекс не попали `.idea/`, `logs/`, `results/`, `data/`, `.venv/`,
+    `build\dist|work|release`, `config\settings.json`. `origin` → `github.com/smirnov-code/Calculation_medication_course_AI`,
+    `main` запушена (коммит `62803a0`), вход — Git Credential Manager (браузер, аккаунт `smirnov-code`).
+    Осталось на стороне GitHub (делает пользователь): `LICENSE` (MIT), описание, topics, закрепление репозитория.
+
 ## Осталось сделать
 1. `mcp_bad`: сервер умеет искать инструкции БАДов (DuckDuckGo), но агент его не вызывает — БАДы пока идут заглушкой «Сеть».
-2. Упаковка для GitHub — открытые тикеты `ROOT-010`, `ROOT-011` (`tickets.md`): тесты pytest и CI, публикация; `LICENSE` пользователь добавит на GitHub.
+2. На GitHub в браузере: `LICENSE` (MIT), описание репозитория, topics (`python`, `llm`, `mcp`, `fastmcp`, `excel`, `pyinstaller`, `ai-agent`), закрепить репозиторий на профиле.
 
 ## Известные проблемы (остальное — `techContext.md`)
 1. **Размер релиза**: 317 МБ было до ROOT-007 (библиотеки дублировались в двух бандлах); сейчас 213,6 МБ — два exe.

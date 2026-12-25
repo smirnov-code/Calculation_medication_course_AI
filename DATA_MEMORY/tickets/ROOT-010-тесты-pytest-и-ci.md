@@ -1,6 +1,6 @@
 # ROOT-010. Тесты pytest без сети и CI
 
-- Статус: todo
+- Статус: review
 - Создан: 2026-12-24 18:51
 - Сначала: нет
 
@@ -50,3 +50,12 @@
 
 ## Состояние
 - 2026-12-24 18:51: тикет создан, статус `todo`.
+- 2026-12-25 13:13: сделано всё по списку «Что сделать», кроме подтверждения в GitHub Actions:
+  `tests\` — `conftest.py`, 6 файлов тестов и HTML-фикстура (`tests\fixtures\grls_search.html`),
+  `pytest -q` — 64 теста зелёные (~2 с), `ruff check .` — без замечаний (набор правил `E4,E7,E9,F,W`
+  и причины, почему расширенные не включены, — в `pyproject.toml`), `requirements-test.txt`
+  (без `fastmcp`: в `conftest.py` заглушка), `.github\workflows\ci.yml`, бейдж CI в `README.md`
+  (адрес репозитория `smirnov-code/Calculation_medication_course_AI` дал пользователь).
+  После прогона `git status` показывает только новые файлы: в `agent\.env`, `agent\logs`,
+  `agent\results` и `config\settings.json` тесты не пишут. Логику агента и сервера не меняли.
+  Статус → `review`: осталось проверить CI и бейдж после push (ROOT-011) и закрыть тикет.

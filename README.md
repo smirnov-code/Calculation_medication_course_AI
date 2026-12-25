@@ -1,5 +1,7 @@
 # Расчёт курса лекарств / Medication course calculator
 
+[![CI](https://github.com/smirnov-code/Calculation_medication_course_AI/actions/workflows/ci.yml/badge.svg)](https://github.com/smirnov-code/Calculation_medication_course_AI/actions/workflows/ci.yml)
+
 Pharmacy cash-desk helper for Windows: it takes an Excel list of drugs from a receipt, finds the
 official instruction for each item in the Russian state registry (ГРЛС), asks an LLM for the maximum
 usual daily dose and divides the pack size by it — the minimum usual course in days. The output is

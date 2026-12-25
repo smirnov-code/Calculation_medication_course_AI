@@ -1,10 +1,10 @@
 # Открытые тикеты проекта
 
-> Обновлено: 2026-12-25 12:49.
+> Обновлено: 2026-12-25 13:13.
 
 | ID | Файл | Статус | Название |
 |---|---|---|---|
-| ROOT-010 | `tickets/ROOT-010-тесты-pytest-и-ci.md` | todo | Тесты pytest без сети, `pyproject.toml`, CI и бейдж |
+| ROOT-010 | `tickets/ROOT-010-тесты-pytest-и-ci.md` | review | Тесты pytest без сети, `pyproject.toml`, CI и бейдж |
 | ROOT-011 | `tickets/ROOT-011-публикация-на-github.md` | todo | Публикация на GitHub: гигиена, проверка истории, push |
 
 ## Правила ведения тикетов

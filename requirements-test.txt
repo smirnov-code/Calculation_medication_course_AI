@@ -1,0 +1,18 @@
+# Зависимости для тестов и CI (ROOT-010): минимум, который импортируют тесты.
+# Версии — как в agent/requirements.txt и mcps/mcp_grls/requirements.txt, не размораживаем.
+#
+# fastmcp здесь нет: agent\mcp_client.py импортирует его на уровне модуля,
+# поэтому в тестах он подменяется лёгкой заглушкой (tests\conftest.py).
+# tkinterdnd2 и PyInstaller тоже не нужны — окно и сборка тестами не проверяются.
+
+# Проверки
+pytest==9.2.0
+ruff==0.17.8
+
+# Модули, которые импортируют тесты: pdf_text, excel_processor, llm_course, grls_parser
+pandas==3.1.2
+openpyxl==3.1.5
+httpx==0.29.0
+python-dotenv==1.2.4
+pymupdf==2.2.0
+beautifulsoup4==4.15.0

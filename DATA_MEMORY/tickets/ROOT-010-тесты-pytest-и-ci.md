@@ -59,3 +59,10 @@
   После прогона `git status` показывает только новые файлы: в `agent\.env`, `agent\logs`,
   `agent\results` и `config\settings.json` тесты не пишут. Логику агента и сервера не меняли.
   Статус → `review`: осталось проверить CI и бейдж после push (ROOT-011) и закрыть тикет.
+- 2026-12-25 (ROOT-011): первый прогон CI на GitHub упал — `pytest -q` код 2,
+  `ModuleNotFoundError: No module named 'gui'` в `test_env_files.py` и `test_gui_errors.py`.
+  Причина: консольный `pytest.exe` (как в CI) не добавляет текущую папку в `sys.path`,
+  а `tests\conftest.py` добавлял только `agent\` и `mcps\mcp_grls\`; локально проходило, потому
+  что запускали `python -m pytest`. Исправлено: в `conftest.py` в `sys.path` добавлен и корень
+  проекта; `pytest.exe -q` — 64 passed, `ruff check .` — чисто. Экшены в `ci.yml` подняты
+  до `checkout@v7` и `setup-python@v7` (Node.js 24 вместо 20).

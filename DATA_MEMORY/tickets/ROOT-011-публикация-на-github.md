@@ -34,3 +34,4 @@
 
 ## Состояние
 - 2026-12-24 18:51: тикет создан, статус `todo`.
+- 2026-12-25: `.gitignore` — добавлены `.pytest_cache/` и `.ruff_cache/`, `screenshots/` и `examples/` не игнорируются (проверено `git check-ignore`). История проверена: в коммитах только `.env.example`, реального ключа нет (`PROXYAPI_KEY=` со значением — только фейки `sk-test`/`sk-new` в `tests\\test_env_files.py`). `git ls-files` — 94 файла, запрещённых путей нет. `origin` добавлен на `main`, push не прошёл: нет сохранённых учётных данных GitHub.

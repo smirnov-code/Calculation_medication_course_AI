@@ -17,8 +17,10 @@ from pathlib import Path
 # Корень проекта: этот файл лежит в <корень>\tests
 ROOT = Path(__file__).resolve().parent.parent
 
-# Плоские импорты агента (from agent_log import ...) и модулей сервера ГРЛС
-for _folder in (ROOT / "agent", ROOT / "mcps" / "mcp_grls"):
+# Корень нужен пакету gui (from gui.config import ...): консольный pytest.exe
+# текущую папку в sys.path не добавляет, в отличие от python -m pytest (ROOT-011);
+# дальше — плоские импорты агента (from agent_log import ...) и модули сервера ГРЛС
+for _folder in (ROOT, ROOT / "agent", ROOT / "mcps" / "mcp_grls"):
     if str(_folder) not in sys.path:
         sys.path.insert(0, str(_folder))
 
